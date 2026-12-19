@@ -1,7 +1,6 @@
-# MedAtlas 3D update
-If you already have MedAtlas installed, stop the server, back up your static folder, then copy this entire static folder into your existing project, replacing its dashboard files. The 3D overview needs no new packages or keys. Restart as usual and press Ctrl+F5. Drag the DNA illustration or focus it and use arrow keys. Press Home or the reset button to restore its orientation. This illustration is unrelated to uploaded reports. Lucide SVGs are bundled locally under the included license. The login and backend are unchanged from the original project archive. Use only synthetic or de-identified files.
+# MedAtlas 3D
 
-# MedAtlas — continuation of the lamp login project
+Full local demo with PDF/OCR report reader, unslop design audit, FastAPI backend, SQLite database, and 3D DNA helix frontend.
 
 ## Run on Windows
 1. Extract the ZIP. Install Python 3.11+ and Tesseract OCR (add Tesseract to PATH).
@@ -16,7 +15,7 @@ Linux/macOS: create a venv, install requirements, install Tesseract via your OS 
 Set a Gemini API key in the server environment (PowerShell: `$env:GEMINI_API_KEY="YOUR_KEY"`); optionally set GEMINI_MODEL to an available provider model. Restart the server. API charges/quotas may apply. Never put keys in HTML or JavaScript. Explicit consent is required every request; only use synthetic or carefully de-identified text and filenames. No automated anonymization is guaranteed. No key is bundled and the external service was not live-tested. Local extraction works without it.
 
 ## Architecture
-The original login CSS and markup are retained, with only demo submit logic and demo notice modified. login-original.html is the untouched backup. The dashboard is vanilla HTML/CSS/JS; FastAPI handles temporary session cookies, local SQLite, file type/size checks, text extraction via PyMuPDF, local Tesseract OCR, conservative numeric row matching, optional Gemini, and ReportLab PDF downloads. No external UI dependencies.
+FastAPI with SQLite backend, PyMuPDF + Tesseract OCR for text extraction, ReportLab for PDF exports, 3D DNA helix canvas frontend, unslop nine-pass design audit applied (gradients/glows removed, 4px grid, standardized fonts/colors). Django-style session cookies, local file uploads with type/size checks, conservative numeric row matching with status classification.
 
 ## Limitations and privacy
 This is a local educational prototype, **not for real patient information or clinical use**. Demo sign-in is not authentication. Records are scoped to random session IDs, cleared on logout, and expired records purged on startup or next login. SQLite and its free pages are not encrypted or securely erased; remove the local private_data directory after testing. Keep the server bound to localhost. Before production: real identity/authentication and authorization, HTTPS, encryption and key management, validated clinical workflows, retention and deletion policy, auditing, consent, privacy/legal review, security testing, abuse controls and monitoring.
