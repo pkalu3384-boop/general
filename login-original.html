@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151513">
+<title>Login — Studio</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#151513;--ink:#f8f2e8;--muted:#a6a197;--gold:#e6bb82;--edge:#37352f;--surface:#1c1c19;--field:#131310;--error:#ff9e98}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% -10%,#35312a 0,transparent 54%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);overflow-x:hidden;transition:background .5s}
+body[data-lit=false]{background:#101110}
+button,input{font:inherit} button{cursor:pointer} button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px} button:disabled{cursor:default}
+header{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,4vw,64px)}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;letter-spacing:.03em}.brand-mark{width:30px;height:30px;border:1px solid #ad8962;border-radius:8px;display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:21px;font-style:italic}
+.toggle{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #434038;background:#191916;border-radius:30px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#e8c084;box-shadow:0 0 10px #f4c98a}.toggle[aria-pressed=false] .dot{background:#6d706a;box-shadow:none}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;min-height:calc(100svh - 82px);padding:0 20px 24px;isolation:isolate}
+.lamp{width:244px;height:139px;position:relative;z-index:2;flex:none;margin-top:-12px}
+.wire{position:absolute;width:3px;left:calc(50% - 1.5px);top:-120px;height:164px;background:linear-gradient(90deg,#111,#655c4c,#171713)}
+.cap{position:absolute;left:calc(50% - 12px);top:38px;width:24px;height:18px;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#584530,#c3a174,#705637)}
+.shade{position:absolute;left:33px;top:52px;width:178px;height:64px;clip-path:polygon(31% 0,69% 0,100% 96%,0 96%);background:linear-gradient(114deg,#201e1a 8%,#777065 49%,#39342b 72%,#151512 97%);filter:drop-shadow(0 4px 8px #000)}
+.rim{position:absolute;top:109px;left:33px;width:178px;height:15px;border-radius:50%;background:#e8c18b;box-shadow:0 0 24px 7px #e7ad6290,inset 0 0 0 3px #6d5536;transition:.45s}
+body[data-lit=false] .rim{background:#292922;box-shadow:inset 0 0 0 3px #3c3b31}
+.cord{position:absolute;left:163px;top:112px;width:30px;height:49px;background:none;border:0;padding:0;z-index:4;transform-origin:50% 0;transition:transform .2s}
+.cord::before{content:"";position:absolute;top:0;left:14px;width:2px;height:31px;background:#b1956d}.cord::after{content:"";position:absolute;top:27px;left:9px;width:12px;height:15px;border-radius:6px;background:linear-gradient(90deg,#8f6e48,#f0c28a,#92724c);box-shadow:0 2px 6px #0006}.cord:active{transform:translateY(9px)}.cord:focus-visible{outline-offset:0}
+.beam{pointer-events:none;position:absolute;z-index:-1;top:100px;width:min(1100px,145vw);height:720px;background:linear-gradient(to bottom,#f8c67b44 0,#eac58d18 35%,#dab67c06 75%,transparent);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(16px);transition:opacity .5s}
+.halo{position:absolute;z-index:-1;top:90px;width:min(800px,120vw);height:620px;background:radial-gradient(ellipse at 50% 13%,#e7ad6638,transparent 67%);pointer-events:none;transition:opacity .5s}
+body[data-lit=false] .beam,body[data-lit=false] .halo{opacity:0}
+.panel{width:min(100%,440px);position:relative;z-index:1;margin-top:32px;padding:29px 30px 26px;border:1px solid #786347;border-radius:22px;background:linear-gradient(154deg,#27251f 0%,#1a1a17 48%);box-shadow:0 -1px 1px #ebc58b55,0 24px 60px #0008,0 0 70px #d3a4670c;transition:border-color .5s,box-shadow .5s,background .5s}
+body[data-lit=false] .panel{border-color:#393b34;background:#191a17;box-shadow:0 22px 55px #0008}
+.tablist{background:#121310;border:1px solid #3b3a31;border-radius:11px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:26px}
+.tab{font-size:13px;font-weight:600;border:1px solid transparent;border-radius:7px;padding:11px;color:#a49f95;background:none}
+.tab[aria-selected=true]{background:#343129;border-color:#4d4435;color:#f0d8b3;box-shadow:0 1px 3px #0005}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:37px;letter-spacing:-.055em;line-height:1.06;margin:0 0 9px}
+.subtitle{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 25px}
+.field{margin:0 0 17px}.field[hidden]{display:none}
+label{display:block;font-size:12px;font-weight:600;margin:0 0 8px;color:#ded8ce}
+.input-wrap{position:relative}
+input{width:100%;height:48px;appearance:none;border:1px solid #45433a;border-radius:9px;background:var(--field);padding:0 13px;color:var(--ink);font-size:14px;outline:none;transition:border-color .2s}
+input:focus{border-color:#c89a63;outline:none;box-shadow:0 0 0 3px #c89a631c}input::placeholder{color:#858278}
+#password{padding-right:78px}.eye{position:absolute;right:7px;top:6px;bottom:6px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:#b7b0a4;font-size:12px}.eye:hover{background:#ffffff09;color:var(--ink)}
+.error{display:block;margin-top:6px;color:var(--error);font-size:12px}.error:empty{display:none}input[aria-invalid=true]{border-color:var(--error)}
+.cta{width:100%;height:49px;margin-top:4px;background:linear-gradient(100deg,#e0b37b,#f0d2a6);border:1px solid #ecc79a;border-radius:9px;color:#251b10;font-size:14px;font-weight:750;box-shadow:0 4px 16px #e5b16d17;transition:filter .2s,transform .2s}
+.cta:hover{filter:brightness(1.08);transform:translateY(-1px)}.cta:active{transform:translateY(1px)}
+.status{font-size:13px;line-height:1.5;padding:11px 12px;border:1px solid #786347;background:#352d20;border-radius:8px;color:#f0d2a6;margin:14px 0 0}
+.foot{margin:22px 0 0;text-align:center;color:#969187;font-size:12px;line-height:1.5}
+.foot strong{font-weight:500;color:#c4bba9} .hint{font-size:11px;color:#8c867b;text-align:center;margin:18px 0 0}
+@media(max-width:480px){header{padding:18px 20px}.stage{padding:0 16px 22px;min-height:calc(100svh - 68px)}.lamp{transform:scale(.85);margin-top:-22px;margin-bottom:-12px}.panel{padding:23px 20px 22px;margin-top:23px;border-radius:18px}h1{font-size:34px}.beam{top:90px;height:690px}.tablist{margin-bottom:23px}.subtitle{margin-bottom:21px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-lit="true">
+<header>
+<div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span>Studio</span></div>
+<button id="lightToggle" class="toggle" aria-pressed="true" type="button"><span class="dot"></span><span id="lightLabel">Light on</span></button>
+</header>
+<main class="stage">
+<div class="beam" aria-hidden="true"></div><div class="halo" aria-hidden="true"></div>
+<div class="lamp"><div class="wire"></div><div class="cap"></div><div class="shade"></div><div class="rim"></div><button class="cord" type="button" id="cord" aria-label="Pull cord to toggle light" aria-pressed="true"></button></div>
+<section class="panel" aria-labelledby="heading">
+<div class="tablist" role="tablist" aria-label="Account access">
+<button class="tab" type="button" id="signInTab" role="tab" aria-controls="accountForm" aria-selected="true">Sign in</button>
+<button class="tab" type="button" id="signUpTab" role="tab" aria-controls="accountForm" aria-selected="false" tabindex="-1">Create account</button>
+</div>
+<div id="accountForm" role="tabpanel" aria-labelledby="signInTab">
+<h1 id="heading">Welcome back.</h1>
+<p class="subtitle" id="subtitle">Sign in to continue to your account.</p>
+<form id="form" novalidate>
+<div class="field" id="nameField" hidden><label for="name">Full name</label><input id="name" name="name" placeholder="Enter your name" autocomplete="name" aria-describedby="nameError"><span class="error" id="nameError"></span></div>
+<div class="field"><label for="email">Email address</label><input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required aria-describedby="emailError"><span class="error" id="emailError"></span></div>
+<div class="field"><label for="password">Password</label><div class="input-wrap"><input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required aria-describedby="passwordError"><button class="eye" type="button" id="show" aria-pressed="false" aria-label="Show password">Show</button></div><span class="error" id="passwordError"></span></div>
+<button type="submit" class="cta" id="submit">Sign in <span aria-hidden="true">→</span></button>
+<p class="status" id="status" role="status" hidden></p>
+</form>
+</div>
+<p class="foot"><strong>Preview only.</strong> No credentials are saved or sent.</p>
+</section>
+<p class="hint">Pull the lamp cord to change the lighting.</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let signup=false;
+function toggle(){const lit=document.body.dataset.lit!=='true';document.body.dataset.lit=String(lit);$('lightToggle').setAttribute('aria-pressed',String(lit));$('cord').setAttribute('aria-pressed',String(lit));$('lightLabel').textContent=lit?'Light on':'Light off';document.querySelector('meta[name=theme-color]').content=lit?'#151513':'#101110'}
+$('lightToggle').addEventListener('click',toggle);$('cord').addEventListener('click',toggle);
+function error(id,msg){$(id+'Error').textContent=msg;$(id).setAttribute('aria-invalid',String(Boolean(msg)))}
+function visibility(show){$('password').type=show?'text':'password';$('show').textContent=show?'Hide':'Show';$('show').setAttribute('aria-label',show?'Hide password':'Show password');$('show').setAttribute('aria-pressed',String(show))}
+function mode(next){signup=next;for(const [id,active] of [['signInTab',!signup],['signUpTab',signup]]){$(id).setAttribute('aria-selected',String(active));$(id).tabIndex=active?0:-1}
+$('accountForm').setAttribute('aria-labelledby',signup?'signUpTab':'signInTab');$('nameField').hidden=!signup;$('name').required=signup;$('password').autocomplete=signup?'new-password':'current-password';$('heading').textContent=signup?'Create your account.':'Welcome back.';$('subtitle').textContent=signup?'Enter your details to get started.':'Sign in to continue to your account.';$('submit').textContent=signup?'Create account →':'Sign in →';$('status').hidden=true;$('password').value='';visibility(false);['name','email','password'].forEach(id=>error(id,''))}
+$('signInTab').addEventListener('click',()=>mode(false));$('signUpTab').addEventListener('click',()=>mode(true));
+document.querySelector('.tablist').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();mode(e.key==='Home'?false:e.key==='End'?true:!signup);$(signup?'signUpTab':'signInTab').focus()}});
+$('show').addEventListener('click',()=>visibility($('password').type==='password'));
+for(const id of ['name','email','password']) $(id).addEventListener('input',()=>{error(id,'');$('status').hidden=true});
+$('form').addEventListener('submit',e=>{e.preventDefault();const checks={name:signup&&!$('name').value.trim()?'Enter your name.':'',email:!$('email').value.trim()||$('email').validity.typeMismatch?'Enter a valid email address.':'',password:!$('password').value?'Enter your password.':signup&&$('password').value.length<8?'Use at least 8 characters.':''};Object.entries(checks).forEach(([id,msg])=>error(id,msg));const first=Object.keys(checks).find(id=>checks[id]);if(first){$(first).focus();return}
+$('status').textContent='Form validated. Account authentication will be connected in a later stage.';$('status').hidden=false;$('password').value='';visibility(false);
+});
+})();
+</script>
+</body>
+</html>
